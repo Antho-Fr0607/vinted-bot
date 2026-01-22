@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Vinted Bot Privé</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        input, button { margin: 5px; }
+        .annonce { margin-bottom: 10px; border-bottom: 1px solid #ccc; padding-bottom: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Dashboard Vinted Bot</h1>
+
+    <h2>Ajouter un filtre</h2>
+    <form method="post" action="/ajouter_filtre">
+        <input name="marque" placeholder="Marque">
+        <input name="categorie" placeholder="Catégorie">
+        <input name="taille" placeholder="Taille">
+        <input name="prix_min" placeholder="Prix min" type="number">
+        <input name="prix_max" placeholder="Prix max" type="number">
+        <input name="mots_cles" placeholder="Mots-clés">
+        <button type="submit">Ajouter</button>
+    </form>
+
+    <h2>Contrôle du bot</h2>
+    <button onclick="startBot()">Démarrer</button>
+    <button onclick="stopBot()">Stop</button>
+
+    <h2>Nouvelles annonces</h2>
+    <div id="annonces"></div>
+
+    <script>
+        async function startBot() {
+            await fetch('/start_bot', {method: 'POST'});
+            fetchAnnonces();
+        }
+        async function stopBot() {
+            await fetch('/stop_bot', {method: 'POST'});
+        }
+        async function fetchAnnonces() {
+            const res = await fetch('/annonces');
+            const data = await res.json();
+            const container = document.getElementById('annonces');
+            container.innerHTML = "";
+            data.annonces.forEach(a => {
+                const div = document.createElement('div');
+                div.className = "annonce";
+                div.innerHTML = `<a href="https://www.vinted.fr/item/${a}" target="_blank">${a}</a>`;
+                container.appendChild(div);
+            });
+            setTimeout(fetchAnnonces, 7000);
+        }
+    </script>
+</body>
+</html>
